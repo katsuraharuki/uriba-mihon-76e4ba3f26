@@ -122,13 +122,28 @@ figure{padding:0 20px 8px}figure img{display:block;width:100%;height:auto;border
 .num4{display:grid;grid-template-columns:1fr 1fr;margin:16px 20px 0;border-top:1px solid var(--line)}.num4 div{padding:10px 0;border-bottom:1px solid var(--line)}.num4 dt{font-size:14px;color:var(--sub)}.num4 dd{margin:0;font:700 40px/1.1 var(--num)}
 .lg{margin:8px 0 0;padding:0 20px;list-style:none}.lg li{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
 .got{margin:16px 20px 0;padding:10px 14px;border-radius:12px;background:var(--plate);font-size:15px;font-weight:700;line-height:1.5}
+/* 歩くときの操作に余裕を持たせる。地図と補助操作も同じ分だけ上へ。 */
+#ct button{min-height:72px;border-radius:36px}
+#ct .pri{font-size:22px;white-space:normal;line-height:1.2;max-height:none;overflow-wrap:anywhere}
+#nav #mini,#nav .sns{bottom:calc(108px + var(--sb))}
+#nav [data-sk]{bottom:calc(210px + var(--sb));min-height:48px;font-size:16px;border-radius:24px}
+.ask button{min-height:58px;border-radius:29px}
+.act button:not(.pri){min-height:54px;border-radius:27px}
+@media(min-height:650px){.act .pri{min-height:84px;border-radius:42px}}
+@media(max-width:360px){.ctl .trk{margin-bottom:8px}#ct .pri{font-size:18px;padding-inline:8px}.ctl .pri small{font-size:12px}}
+#showStaff{display:none}
+@media(max-height:740px) and (max-width:899px){
+ body:has(main [data-guide]):has(main .act [data-go^="s/"]) .tab{grid-template-columns:21% 40% 39%}
+ body:has(main [data-guide]):has(main .act [data-go^="s/"]) #showStaff{display:flex;font-size:14px;font-weight:700;color:var(--go);background:var(--plate)}
+ body:has(main [data-guide]):has(main .act [data-go^="s/"]) .tab #mb{gap:4px;font-size:14px}
+}
 </style></head><body>
 <canvas id="cv" role="img" aria-label="店内の地図"></canvas><div id="lab" aria-hidden="true"></div>
 <header id="bar"><div class="pill"><button id="bk" data-bk aria-label="もどる" hidden></button><input id="q" type="search" maxlength="200" aria-label="何を探していますか" autocomplete="off" enterkeyhint="search" placeholder="何を探していますか"><button id="cl" data-clr aria-label="入れた言葉を消す" hidden></button></div><div id="chips"></div></header>
 <div id="res" aria-live="polite" hidden></div>
 <div id="fab"><button id="td" aria-pressed="false" aria-label="地図を立体にする">3D</button><button id="fit">全体</button></div>
 <main id="v"></main>
-<nav class="tab"><button id="sb">さがす</button><button id="mb">買う物メモ</button></nav>
+<nav class="tab"><button id="sb">さがす</button><button id="mb">買う物メモ</button><button id="showStaff" onclick="document.querySelector('main .act [data-go^=&quot;s/&quot;]')?.click()">お店の人に見せる</button></nav>
 <section id="num" aria-label="いまいる所を選ぶ"></section>
 <section id="nav" aria-label="店の中の案内"><div class="sign" id="sg" aria-live="polite"></div><button id="mini" aria-label="上から見た地図にする"><span>いまここ</span></button><button data-sk hidden>早送り</button><div class="sns"><button data-in hidden>店の中を見る</button><button data-all hidden>全体</button><button data-pv>ひとつ前へ</button><button data-sp hidden>これは飛ばす</button><button data-lost>ちがう所にいる</button><button data-re hidden>向きを合わせ直す</button><button data-gy aria-pressed="false" hidden>かざす</button><button data-au aria-pressed="false">音を出す</button></div><div class="ctl"><div class="trk"><div id="pg"></div></div><div id="ct"></div></div></section>
 <script>
@@ -650,7 +665,7 @@ function item(i,ms){const L=live(i),p=L[0],id=i.id;inp.value=i.n;if(!p){cur=null
  ${road?`<h3>行き方</h3><ol class="stp">${view.R.steps.map(s=>`<li>${ico(s.t)}<span>${say(s,k)}</span></li>`).join('')}</ol>`:''}
  ${two('ここかもしれません',M.filter(x=>x.c!='写真'))}${i.sg&&a.num?`<h3>となりの通路</h3><div class="idx">${near(k).map(cell).join('')}</div>`:''}${here(k,id)}
  ${a.ph?`<details><summary>本物の${a.kind=='看板'?'看板':'棚'}の写真を見る</summary><figure><img src="${a.ph}" alt="${E(nm(k))}の${a.kind=='看板'?'天井の看板と棚':'棚'}" width="840" height="560"><figcaption>${a.kind=='看板'?`天井の「${k}」の看板が目印です`:'この景色が目印です'}<span class="nw">（${md(a.day)}の写真）</span></figcaption></figure>${floor(k)}</details>`:''}${FOOT}`);view.all(ms)}
-const nearB=(id,k)=>{const m=memo.find(x=>x.n==id),x=m&&m.d&&nextItem(id,k);return !m?'':`<div class="act">${!m.d?`<button class="on" data-d="${E(id)}">見つけた</button>`:x?`<button class="on" data-nx="${E(x.i.id)}">次は ${E(x.i.n)}</button>`:'<button class="on" data-ex="seek">次の物をさがす</button>'}</div>`}; // もういる通路の物は、歩かずにその場で印を付ける
+const nearB=(id,k)=>{const m=memo.find(x=>x.n==id),x=m&&m.d&&nextItem(id,k);return !m?'':`<div class="act">${!m.d?`<button class="on" data-d="${E(id)}">見つけた</button>`:x?`<button class="on" data-nx="${E(x.i.id)}">次は ${E(nextLabel(x.i))}</button>`:'<button class="on" data-ex="seek">次の物をさがす</button>'}</div>`}; // もういる通路の物は、歩かずにその場で印を付ける
 const CL=c=>/[一-龠々]/.test(c)?1:/[ぁ-ん]/.test(c)?2:/[ァ-ヶー]/.test(c)?3:4; // 字の種類
 function fold(n){if(n.length<8)return[n];let b=0;for(let i=2;i<=n.length-2;i++)if(/[・の用、\s]/.test(n[i-1])||CL(n[i-1])!=CL(n[i])&&CL(n[i])!=2&&!/[・、）)]/.test(n[i]))if(!b||Math.max(i,n.length-i)<Math.max(b,n.length-b))b=i;return b?[n.slice(0,b),n.slice(b)]:[n]}
 const SAID={};memo.forEach(m=>{if(m.w)SAID[m.n]=m.w});const addM=(id,w)=>{const i=get(id);if(w)SAID[id]=w;memo.push({n:id,d:false,...(w&&i&&Z(w)!=Z(i.n)?{w}:{})})};let lostAt='';const rest=id=>{const x=lostAt&&nextItem(id,lostAt);return x?`<button class="on" data-nx="${E(x.i.id)}">残りの買い物へ：${E(x.i.n)}</button>`:''}; // 見つからなくても、残りの買い物は続けられる
@@ -697,13 +712,19 @@ const step=()=>{const g=view.G,R=view.R;if(!cur||!R||!g||!nav())return;const{k,i
  else if(h=='turn'){const t=R.steps[c].t;put('',ico(t),`${SIDE[t]}を向く`,'向くと、次の景色へ進みます')}
  else if(n==R.steps.length-1)put('',ico(R.raw.side||'go'),E(goal(k)),h=='walk'?'行き先：'+goalN(k,it):'');
  else put('',ico(R.steps[n].t),cue(R.steps[n]),up||(!c&&!cal&&see0?`まず、${see0}。`:'')+(h=='walk'?'行き先：'+goalN(k,it):(c||see0&&!cal?'':`行き先は${P[k].num?k+'番':P[k].sh.replace(/\|/g,'')}。`)+'同じ景色になったら、下を押す'));
+ // 同じ曲がり方が続いても、次の区間へ進んだと分かるようにする。
+ if((h=='wait'||h=='walk')&&!F&&n>1&&R.stops.length>2){
+  const line=b.querySelector('span');
+  line.prepend(n+' / '+(R.stops.length-1)+'　');
+ }
  const w=$('[data-w]'),no=$('[data-no]');NX=null;w.hidden=false;no.hidden=h!='end'||bare()||!!fin;
  const yes=h=='end'&&fin=='yes',x=$('[data-ex]');x.hidden=true;$('#ct [data-bk]').hidden=(fin=='no'||k=='reg')&&h=='end'||yes&&!(NX=nextItem());NX=null;
  w.disabled=h=='walk'&&g.play;$('[data-sk]').hidden=!w.disabled;if(h=='walk')w.innerHTML=g.play?'行き方を見せています<small>歩くのは、このあとです</small>':'続きを見る';else if(k=='reg'&&h=='end')w.textContent='おわる';else if(h!='end')w.textContent=PRI[h];else if(bare())w.textContent='地図にもどる';
- else if(yes){NX=nextItem();const all=!NX&&inM(it.id);w.textContent=NX?'次は '+NX.i.n:all?'レジへ行く':'次の物をさがす';if(!NX){x.hidden=false;x.dataset.ex=all?'seek':'reg';x.textContent=all?'ほかの物をさがす':'レジへ'}}else if(fin=='no'){const o=alt;NX=o?{i:it,a:o.a}:null;w.textContent=NX?`${P[o.a].num?o.a+'番':P[o.a].n}も見る`:'お店の人に見せる';const y=!NX&&nextItem(it.id);x.hidden=false;x.dataset.ex=NX?'staff':y?'next':'lost';x.textContent=NX?'お店の人に見せる':y?'次は '+y.i.n:'ほかの物をさがす'}else w.textContent=PRI.end;
+ else if(yes){NX=nextItem();const all=!NX&&inM(it.id);w.textContent=NX?'次は '+nextLabel(NX.i):all?'レジへ行く':'次の物をさがす';if(!NX){x.hidden=false;x.dataset.ex=all?'seek':'reg';x.textContent=all?'ほかの物をさがす':'レジへ'}}else if(fin=='no'){const o=alt;NX=o?{i:it,a:o.a}:null;w.textContent=NX?`${P[o.a].num?o.a+'番':P[o.a].n}も見る`:'お店の人に見せる';const y=!NX&&nextItem(it.id);x.hidden=false;x.dataset.ex=NX?'staff':y?'next':'lost';x.textContent=NX?'お店の人に見せる':y?'次は '+nextLabel(y.i):'ほかの物をさがす'}else w.textContent=PRI.end;
  const s=(q,v)=>$(q).hidden=!v;s('[data-in]',F);s('[data-all]',F);s('[data-pv]',c>0||fin);$('[data-pv]').textContent=fin=='yes'?'取り消す':fin?'やっぱりあった':'ひとつ前へ';s('[data-lost]',!fin);s('[data-sp]',!!alt&&!!nextItem(it.id));s('[data-re]',g.dev);s('[data-au]',au.on||!c&&!g.dev)};
 view.step=step;view.room=F=>view.pad(wide()?{l:0,r:0,t:F?110:0,b:F?110:0}:{l:0,r:0,t:F?116:76,b:F?170:80});
 const remain=()=>{const L=memo.filter(m=>!m.d);return L.length?`メモに残り${L.length}個：${E(L.slice(0,2).map(m=>get(m.n)?.n||raw(m.n)).join('、'))}${L.length>2?' ほか':''}`:'ここでお会計します'},left=()=>memo.filter(m=>!m.d).length,miss=()=>memo.filter(m=>!m.d&&m.no).length;
+const nextLabel=i=>{const w=memo.find(m=>m.n==i.id)?.w;return w&&/^単[1-5一二三四\u4e94](?:形|型)?電池$/.test(w.normalize("NFKC"))?w:i.n};
 const nextItem=(not,at=cur.k)=>{let b=null,m=1e9;for(const x of memo){const i=!x.d&&!x.no&&x.n!=not&&get(x.n),p=i&&live(i)[0];if(!p)continue;const l=p.a==at?0:(shop.path(at,p.a)?.len??1e8)+(p.a=='R'?1e5:0);if(l<m){m=l;b={i,a:p.a}}}return b}; // メモに残っている物のうち、いまの通路からいちばん近い物。レジ前の棚は、会計の時に通るので最後
 const blink=()=>{if(!matchMedia('(prefers-reduced-motion:reduce)').matches)$('#sg').animate([{backgroundColor:'#0a5cfa',transform:'scale(1.03)'},{}],{duration:520,easing:'ease-out'})};
 function mark(b){if(b)been(cur.k);const n=cur.i.id,m=memo.find(x=>x.n==n);if(b){cur.was=m?m.d?2:1:0;cur.wasNo=!!m?.no;if(m){m.d=true;delete m.no}}else if(m){m.d=cur.was==2;if(cur.wasNo)m.no=true}save()} // 取り消したら、押す前のメモに戻す
