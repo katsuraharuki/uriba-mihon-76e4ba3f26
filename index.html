@@ -903,7 +903,7 @@ const VO=(()=>{
  const open=(cls,h)=>{D.className=cls;D.innerHTML=h;if(!D.open)D.showModal();D.querySelector('h2')?.focus()};
  function stop(){sid++;clearTimeout(timer);busy=false;const r=rec;rec=null;if(r)try{r.abort()}catch(e){}if(D.open)D.close()} // 番号を進めるので、遅れて届いた結果は捨てられる
  const PRIV='声は、ブラウザの会社（GoogleやAppleなど）に送られて文字になります。このお店のナビは、声を保存しません。';
- function press(){stop();note('');if(!SR)return fall('この画面では、声で探せません。',false);agreed?listen():open('ask',`<h2 tabindex="-1">声で探す</h2><p>${PRIV}</p><div class="act"><button class="on" data-vo="yes">話す</button><button data-vo="text">文字で探す</button></div>`)}
+ function press(){stop();note('');if(/CriOS/.test(navigator.userAgent))return fall('iPhoneのChromeでは、声のボタンが使えません。Safariで開くと使えます。',false);if(!SR)return fall('この画面では、声で探せません。',false);agreed?listen():open('ask',`<h2 tabindex="-1">声で探す</h2><p>${PRIV}</p><div class="act"><button class="on" data-vo="yes">話す</button><button data-vo="text">文字で探す</button></div>`)}
  function listen(){stop();note('');busy=true;set(false);au.hush();const my=++sid,live=()=>my==sid;let mid='',got=false;
   open('hear',`<div class="ring" aria-hidden="true">${MIC}</div><h2 tabindex="-1" aria-live="polite">マイクを準備しています</h2><p id="vm">マイクを使ってよいか聞かれたら、許可してください。</p><div class="act"><button data-vo="stop">やめる</button></div>`);
   const h2=D.querySelector('h2'),p=D.querySelector('p'),later=ms=>{clearTimeout(timer);timer=setTimeout(()=>{if(live())mid?done([mid]):fall('声を聞き取れませんでした。',true)},ms)};
